@@ -17,7 +17,7 @@ const Signup = () => {
         e.preventDefault();
 
         try {
-            const res = await axios.post("http://localhost:4000/api/auth/signup", form);
+            const res = await axios.post("https://team-dashboard1.onrender.com/api/auth/signup", form);
 
 
             alert("Signup successful!");

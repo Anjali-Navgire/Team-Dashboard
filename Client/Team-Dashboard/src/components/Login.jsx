@@ -22,7 +22,7 @@ const Login = () => {
 
     setLoading(true);
     try {
-      const url = "http://localhost:4000/api/auth/login";
+      const url = "https://team-dashboard1.onrender.com/api/auth/login";
 
       const res = await axios.post(
         url,

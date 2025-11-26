@@ -16,7 +16,7 @@ const Dashboard = () => {
     if (!user) return;
     const fetchProjects = async () => {
       try {
-        const res = await Axios.get("http://localhost:4000/api/projects");
+        const res = await Axios.get("https://team-dashboard1.onrender.com/api/projects");
         setProjects(res.data);
       } catch (err) {
         console.log(err);

@@ -11,7 +11,7 @@ const Home = () => {
       console.error("No token found");
       return;
     }
-    axios.get("http://localhost:4000/api/auth/profile", {
+    axios.get("https://team-dashboard1.onrender.com/api/auth/profile", {
       headers: {
         Authorization: `Bearer ${token}`
       }
