@@ -13,7 +13,7 @@ export function createSocket(token) {
     socket = null;
   }
   console.log("[socket] createSocket token:", safeSnippet(token));
-  socket = io("http://localhost:4000", {
+  socket = io("https://team-dashboard1.onrender.com", {
     transports: ["websocket"],
     auth: { token },
     autoConnect: true,
@@ -34,6 +34,6 @@ export function getSocket() {
 }
 
 export function connectWS() {
-    return io('http://localhost:4000')
+    return io('https://team-dashboard1.onrender.com')
 
 }

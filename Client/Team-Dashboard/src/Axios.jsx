@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const Axios = axios.create({
-  baseURL: "http://localhost:4000/api",
+  baseURL: "https://team-dashboard1.onrender.com/api",
 });
 
 Axios.interceptors.request.use((config) => {
