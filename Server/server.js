@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 dotenv.config();
 const jwt = require("jsonwebtoken");
-const JWT_SECRET= "Anjali14";
+const JWT_SECRET = "Anjali14";
 const { Server } = require("socket.io");
 const http = require("http");
 const app = express();
@@ -14,7 +14,12 @@ const Chat = require("./models/chatModel.js");
 const chatRouter = require("./routers/chatRouter");
 
 app.use(express.json());
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+app.use(cors({
+  origin: ["http://localhost:5173",
+    "https://team-dashboard-fduy.onrender.com"],
+  methods: ["GET", "POST"],
+  credentials: true
+}));
 
 app.get('/', (req, res) => {
   res.send("Real-Time Team Dashboard working properly");
@@ -23,7 +28,7 @@ app.get('/', (req, res) => {
 // Socket.io connections
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",    
+    origin: "http://localhost:5173",
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -31,12 +36,12 @@ const io = new Server(server, {
 });
 
 io.use((socket, next) => {
-  const token = socket.handshake.auth.token; 
+  const token = socket.handshake.auth.token;
   if (!token) return next(new Error("Authentication error"));
 
   try {
-    const decodedToken = jwt.verify(token, JWT_SECRET); 
-    socket.userId = decodedToken.id; 
+    const decodedToken = jwt.verify(token, JWT_SECRET);
+    socket.userId = decodedToken.id;
     next();
   } catch (err) {
     console.log("Socket auth failed:", err.message);
@@ -77,7 +82,7 @@ io.on("connection", (socket) => {
           console.warn("[server] joinRoom - fetchSockets failed:", err && err.message);
         }
       } else {
-        
+
         socket.emit("roomNotice", { text: `Hi ${socket.displayName || "user"}` });
       }
     } catch (err) {
@@ -87,29 +92,29 @@ io.on("connection", (socket) => {
 
   socket.on("chatMessage", async (payload) => {
     try {
-    
+
       if (payload && payload.projectId) {
         const { projectId, message } = payload;
         if (!message || typeof message !== "string") {
           console.warn("[server] chatMessage missing message string");
           return;
         }
-        
+
         const senderId = socket.userId;
         if (!senderId) {
           console.warn("[server] chatMessage rejected: unauthenticated socket", socket.id);
           return;
         }
-        
+
         const newMessage = await Chat.create({
           projectId: projectId,
           sender: senderId,
           message,
         });
-        
+
         const populated = await Chat.findById(newMessage._id).populate("sender", "name firstName email");
-        io.to(String(projectId)).emit("chatMessage", populated); 
-        io.to(String(projectId)).emit("receive_message", populated); 
+        io.to(String(projectId)).emit("chatMessage", populated);
+        io.to(String(projectId)).emit("receive_message", populated);
         console.log("[server] saved+broadcasted chatMessage to room", String(projectId), "id:", populated._id);
         return;
       }
@@ -172,13 +177,13 @@ io.on("connection", (socket) => {
         try {
           const sockets = await io.in(String(projectId)).fetchSockets();
           io.to(String(projectId)).emit("roomUsers", { count: sockets.length });
-        } catch (err) {}
+        } catch (err) { }
       })();
     } catch (err) {
       console.error("[server] leaveRoom error:", err);
     }
   });
-  
+
   socket.on("joinProject", (projectId) => {
     try {
       socket.join(String(projectId));
@@ -190,7 +195,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("send_message", async ({ projectId, message }, ackCallback) => {
- 
+
     try {
       const senderId = socket.userId;
       if (!senderId) {
@@ -201,11 +206,11 @@ io.on("connection", (socket) => {
       const populated = await Chat.findById(newMessage._id).populate("sender", "name email");
       io.to(String(projectId)).emit("receive_message", populated);
       if (typeof ackCallback === "function") ackCallback({ status: "ok", messageId: populated._id });
-    
+
       try {
         const sockets = await io.in(String(projectId)).fetchSockets();
         io.to(String(projectId)).emit("roomUsers", { count: sockets.length });
-      } catch (err) {}
+      } catch (err) { }
     } catch (err) {
       console.error("[server] send_message alias error:", err);
       if (typeof ackCallback === "function") ackCallback({ status: "error", error: err.message });
@@ -220,7 +225,7 @@ io.on("connection", (socket) => {
       try {
         const sockets = await io.in(room).fetchSockets();
         io.to(room).emit("roomUsers", { count: sockets.length });
-      } catch (err) {}
+      } catch (err) { }
     });
   });
 });
